@@ -11,5 +11,6 @@ WORLD_WIDTH = 2560
 WORLD_HEIGHT = 1440
 
 BACKGROUND_PATH = "assets/images/environment/village_background.png"
-
 PLAYER_PATH = "assets/images/player/idle.png"
+
+PLAYER_SIZE = (88, 110)

@@ -32,22 +32,17 @@ while running:
             running = False
 
         if current_scene == "menu":
+            action = menu.handle_event(event)
 
-            if event.type == pygame.MOUSEBUTTONDOWN:
+            if action == "start":
+                game_scene = GameScene(screen)
+                current_scene = "game"
 
-                action = menu.handle_event(event)
-
-                if action == "start":
-                    game_scene = GameScene(screen)
-                    current_scene = "game"
-
-                elif action == "exit":
-                    running = False
+            elif action == "exit":
+                running = False
 
         elif current_scene == "game":
-
             if event.type == pygame.KEYDOWN:
-
                 if event.key == pygame.K_ESCAPE:
                     current_scene = "menu"
 
