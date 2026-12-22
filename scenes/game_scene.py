@@ -35,5 +35,3 @@ class GameScene:
         )
 
         self.player.draw(self.screen)
-
-        pygame.display.flip()
