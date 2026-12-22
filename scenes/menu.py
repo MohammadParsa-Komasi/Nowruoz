@@ -31,6 +31,8 @@ class MainMenu:
 
         self.selected = None
 
+        self.button_rects = []
+
         self.background = pygame.Surface(
             (self.width, self.height)
         )

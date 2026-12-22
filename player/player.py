@@ -1,4 +1,5 @@
 import pygame
+import os
 
 
 class Player:
@@ -14,18 +15,34 @@ class Player:
         self.speed = 220
 
         self.direction = "down"
-
         self.moving = False
-
         self.animation_timer = 0
-
-        self.color = (40, 120, 190)
 
         self.rect = pygame.Rect(
             x,
             y,
             self.width,
             self.height
+        )
+
+        image_path = os.path.join(
+            os.path.dirname(__file__),
+            "..",
+            "assets",
+            "images",
+            "player",
+            "idle.png"
+        )
+
+        image_path = os.path.abspath(image_path)
+
+        self.image = pygame.image.load(
+            image_path
+        ).convert_alpha()
+
+        self.image = pygame.transform.smoothscale(
+            self.image,
+            (88, 110)
         )
 
     def handle_movement(self, dt):
@@ -39,30 +56,27 @@ class Player:
 
         if keys[pygame.K_w] or keys[pygame.K_UP]:
             dy -= 1
-            self.direction = "up"
 
         if keys[pygame.K_s] or keys[pygame.K_DOWN]:
             dy += 1
-            self.direction = "down"
 
         if keys[pygame.K_a] or keys[pygame.K_LEFT]:
             dx -= 1
-            self.direction = "left"
 
         if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
             dx += 1
-            self.direction = "right"
 
         if dx != 0 or dy != 0:
 
             self.moving = True
 
-            vector = pygame.Vector2(dx, dy)
-
-            vector = vector.normalize()
+            vector = pygame.Vector2(dx, dy).normalize()
 
             self.x += vector.x * self.speed * dt
             self.y += vector.y * self.speed * dt
+
+        self.x = max(0, min(self.x, 1280 - self.width))
+        self.y = max(0, min(self.y, 720 - self.height))
 
         self.rect.topleft = (
             round(self.x),
@@ -72,38 +86,33 @@ class Player:
         if self.moving:
             self.animation_timer += dt
 
+    def update(self, dt):
+
+        self.handle_movement(dt)
+
     def draw(self, screen):
 
         shadow = pygame.Rect(
-            self.rect.x + 5,
-            self.rect.y + 48,
-            34,
-            12
+            self.rect.centerx - 24,
+            self.rect.bottom - 10,
+            48,
+            13
         )
 
         pygame.draw.ellipse(
             screen,
-            (35, 45, 35),
+            (45, 55, 40),
             shadow
         )
 
-        pygame.draw.rect(
-            screen,
-            self.color,
-            self.rect,
-            border_radius=10
-        )
-
-        pygame.draw.circle(
-            screen,
-            (230, 190, 155),
-            (
+        image_rect = self.image.get_rect(
+            midbottom=(
                 self.rect.centerx,
-                self.rect.y + 12
-            ),
-            12
+                self.rect.bottom + 5
+            )
         )
 
-    def update(self, dt):
-
-        self.handle_movement(dt)
+        screen.blit(
+            self.image,
+            image_rect
+        )

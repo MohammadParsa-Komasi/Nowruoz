@@ -11,11 +11,6 @@ class GameScene:
 
         self.player = Player(600, 350)
 
-        self.font = pygame.font.SysFont(
-            "arial",
-            22
-        )
-
     def handle_event(self, event):
 
         pass
@@ -32,6 +27,12 @@ class GameScene:
             self.screen,
             (190, 160, 115),
             (0, 300, 1280, 140)
+        )
+
+        pygame.draw.rect(
+            self.screen,
+            (70, 130, 75),
+            (0, 0, 1280, 300)
         )
 
         self.player.draw(self.screen)
