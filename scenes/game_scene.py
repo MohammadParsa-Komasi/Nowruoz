@@ -9,12 +9,11 @@ from systems.collision import CollisionSystem
 class GameScene:
 
     def __init__(self, screen):
+
         self.screen = screen
 
         root = os.path.dirname(
-            os.path.dirname(
-                os.path.abspath(__file__)
-            )
+            os.path.dirname(os.path.abspath(__file__))
         )
 
         background_path = os.path.join(
@@ -31,63 +30,112 @@ class GameScene:
             (WORLD_WIDTH, WORLD_HEIGHT)
         )
 
-        self.collision_system = CollisionSystem()
+        self.collision_system = CollisionSystem(
+            WORLD_WIDTH,
+            WORLD_HEIGHT
+        )
 
         self.create_obstacles()
 
         self.player = Player(
-            1280,
-            720,
-            self.collision_system
+            WORLD_WIDTH // 2,
+            WORLD_HEIGHT // 2
         )
 
         self.camera_x = 0
         self.camera_y = 0
 
+        self.debug_mode = False
+
     def create_obstacles(self):
 
-        self.collision_system.add_obstacle(
-            0, 900, WORLD_WIDTH, 120
-        )
-
         houses = [
-            (300, 250, 220, 180),
-            (650, 220, 220, 180),
-            (1600, 250, 220, 180),
-            (2000, 300, 220, 180)
+
+            (225, 193, 157, 138),
+            (454, 173, 129, 111),
+            (947, 165, 143, 125),
+            (1154, 228, 157, 138),
+            (239, 455, 129, 113),
+            (1125, 449, 142, 123),
+            (418, 739, 129, 111),
+            (982, 732, 144, 123)
+
         ]
+
+        for obstacle in houses:
+
+            self.collision_system.add_obstacle(
+                *obstacle
+            )
 
         trees = [
-            (150, 150),
-            (450, 650),
-            (900, 250),
-            (1800, 700),
-            (2200, 200)
+
+            (90, 155, 75, 75),
+            (375, 85, 75, 75),
+            (565, 135, 55, 55),
+            (875, 85, 75, 75),
+            (1095, 85, 75, 75),
+            (1340, 155, 75, 75),
+            (175, 345, 65, 65),
+            (1375, 365, 75, 75),
+            (90, 550, 75, 75),
+            (1345, 625, 65, 65),
+            (205, 735, 75, 75),
+            (635, 795, 75, 65),
+            (875, 795, 75, 65),
+            (1240, 765, 75, 75)
+
         ]
 
-        for x, y, width, height in houses:
+        for obstacle in trees:
+
             self.collision_system.add_obstacle(
-                x, y, width, height
+                *obstacle
             )
 
-        for x, y in trees:
-            self.collision_system.add_obstacle(
-                x, y, 70, 70
-            )
+        river_y = 640
+        river_height = 57
+
+        bridge_start = 693
+        bridge_end = 850
+
+        self.collision_system.add_obstacle(
+            53,
+            river_y,
+            bridge_start - 53,
+            river_height
+        )
+
+        self.collision_system.add_obstacle(
+            bridge_end,
+            river_y,
+            1484 - bridge_end,
+            river_height
+        )
 
     def handle_event(self, event):
-        pass
+
+        if event.type == pygame.KEYDOWN:
+
+            if event.key == pygame.K_F3:
+
+                self.debug_mode = not self.debug_mode
 
     def update(self, dt):
 
-        self.player.update(dt)
+        self.player.update(
+            dt,
+            self.collision_system
+        )
 
         self.camera_x = (
-            self.player.rect.centerx - SCREEN_WIDTH // 2
+            self.player.rect.centerx -
+            SCREEN_WIDTH // 2
         )
 
         self.camera_y = (
-            self.player.rect.centery - SCREEN_HEIGHT // 2
+            self.player.rect.centery -
+            SCREEN_HEIGHT // 2
         )
 
         self.camera_x = max(
@@ -118,3 +166,11 @@ class GameScene:
             self.camera_x,
             self.camera_y
         )
+
+        if self.debug_mode:
+
+            self.collision_system.draw_debug(
+                self.screen,
+                self.camera_x,
+                self.camera_y
+            )
