@@ -17,3 +17,4 @@ PLAYER_IMAGE_SIZE = (88, 110)
 
 BACKGROUND_PATH = "assets/images/environment/village_background.png"
 PLAYER_PATH = "assets/images/player/idle.png"
+ANIMATION_SPEED = 0.12
