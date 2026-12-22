@@ -3,20 +3,14 @@ import os
 
 
 class Player:
-
     def __init__(self, x, y):
-
         self.x = float(x)
         self.y = float(y)
 
         self.width = 42
         self.height = 58
 
-        self.speed = 220
-
-        self.direction = "down"
-        self.moving = False
-        self.animation_timer = 0
+        self.speed = 250
 
         self.rect = pygame.Rect(
             x,
@@ -45,14 +39,11 @@ class Player:
             (88, 110)
         )
 
-    def handle_movement(self, dt):
-
+    def update(self, dt):
         keys = pygame.key.get_pressed()
 
         dx = 0
         dy = 0
-
-        self.moving = False
 
         if keys[pygame.K_w] or keys[pygame.K_UP]:
             dy -= 1
@@ -67,34 +58,30 @@ class Player:
             dx += 1
 
         if dx != 0 or dy != 0:
+            direction = pygame.Vector2(dx, dy).normalize()
 
-            self.moving = True
+            self.x += direction.x * self.speed * dt
+            self.y += direction.y * self.speed * dt
 
-            vector = pygame.Vector2(dx, dy).normalize()
+        self.x = max(
+            0,
+            min(self.x, 2560 - self.width)
+        )
 
-            self.x += vector.x * self.speed * dt
-            self.y += vector.y * self.speed * dt
-
-        self.x = max(0, min(self.x, 1280 - self.width))
-        self.y = max(0, min(self.y, 720 - self.height))
+        self.y = max(
+            0,
+            min(self.y, 1440 - self.height)
+        )
 
         self.rect.topleft = (
             round(self.x),
             round(self.y)
         )
 
-        if self.moving:
-            self.animation_timer += dt
-
-    def update(self, dt):
-
-        self.handle_movement(dt)
-
-    def draw(self, screen):
-
+    def draw(self, screen, camera_x, camera_y):
         shadow = pygame.Rect(
-            self.rect.centerx - 24,
-            self.rect.bottom - 10,
+            self.rect.centerx - 24 - camera_x,
+            self.rect.bottom - 10 - camera_y,
             48,
             13
         )
@@ -107,8 +94,8 @@ class Player:
 
         image_rect = self.image.get_rect(
             midbottom=(
-                self.rect.centerx,
-                self.rect.bottom + 5
+                self.rect.centerx - camera_x,
+                self.rect.bottom + 5 - camera_y
             )
         )
 

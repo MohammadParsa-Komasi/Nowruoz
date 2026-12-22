@@ -5,8 +5,11 @@ FPS = 60
 
 GAME_TITLE = "Nowruz Adventure"
 
-BACKGROUND_COLOR = (25, 35, 45)
-
 PLAYER_SPEED = 250
 
-TILE_SIZE = 64
+WORLD_WIDTH = 2560
+WORLD_HEIGHT = 1440
+
+BACKGROUND_PATH = "assets/images/environment/village_background.png"
+
+PLAYER_PATH = "assets/images/player/idle.png"
